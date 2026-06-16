@@ -1,5 +1,6 @@
 #pragma once
 
+#include "CameraSelection.h"
 #include "Localization.h"
 
 #include <windows.h>
@@ -19,6 +20,9 @@ constexpr UINT kTrayCommandToggleStartup = 1004;
 constexpr UINT kTrayCommandLanguageSpanish = 1005;
 constexpr UINT kTrayCommandLanguageEnglish = 1006;
 constexpr UINT kTrayCommandLanguageGerman = 1007;
+constexpr UINT kTrayCommandCameraAuto = 1008;
+constexpr UINT kTrayCommandCameraBase = 1100;
+constexpr UINT kTrayCommandCameraLast = kTrayCommandCameraBase + kLastCameraIndex;
 constexpr UINT kTrayCallbackMessage = WM_APP + 1;
 constexpr UINT WM_APP_TRAY_SCAN = WM_APP + 2;
 
@@ -39,6 +43,7 @@ public:
     void setFloatingButtonVisible(bool visible);
     void setStartupEnabled(bool enabled);
     void setLanguage(Language language);
+    void setCameraIndex(int cameraIndex);
     void setLocalization(const Localization* localization);
 
     HWND hwnd() const;
@@ -60,6 +65,7 @@ private:
     bool iconAdded_ = false;
     bool floatingButtonVisible_ = true;
     bool startupEnabled_ = false;
+    int cameraIndex_ = kCameraAutoIndex;
     Language language_ = Language::Spanish;
     const Localization* localization_ = nullptr;
     DWORD lastError_ = ERROR_SUCCESS;

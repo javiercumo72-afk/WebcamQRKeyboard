@@ -34,6 +34,9 @@ enum class TextId {
     MenuLanguageSpanish,
     MenuLanguageEnglish,
     MenuLanguageGerman,
+    MenuCamera,
+    MenuCameraAuto,
+    CameraChanged,
     MenuExit,
     LanguageChanged
 };

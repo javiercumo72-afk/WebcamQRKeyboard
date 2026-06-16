@@ -40,7 +40,7 @@ $OutputPath = Get-AbsolutePath $OutputDir
 $WorkPath = Join-Path $OutputPath "iexpress-work"
 $PayloadZip = Join-Path $WorkPath "WebcamQRKeyboard-payload.zip"
 $SedPath = Join-Path $WorkPath "WebcamQRKeyboard.sed"
-$SetupPath = Join-Path $OutputPath "WebcamQRKeyboardSetup-iexpress-1.0.1.exe"
+$SetupPath = Join-Path $OutputPath "WebcamQRKeyboardSetup-iexpress-1.1.0.exe"
 $IExpressPath = Join-Path $env:WINDIR "System32\iexpress.exe"
 
 Assert-InProject $PortablePath
@@ -150,7 +150,7 @@ if (-not (Test-Path -LiteralPath $SetupPath)) {
     throw "Installer was not created. IExpress exit code: $iexpressExitCode. Expected: $SetupPath"
 }
 
-Get-ChildItem -Path $OutputPath -Filter "~WebcamQRKeyboardSetup-iexpress-1.0.1.*" |
+Get-ChildItem -Path $OutputPath -Filter "~WebcamQRKeyboardSetup-iexpress-1.1.0.*" |
     Remove-Item -Force -ErrorAction SilentlyContinue
 
 if ($iexpressExitCode -ne 0) {

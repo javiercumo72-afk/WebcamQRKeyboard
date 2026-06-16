@@ -26,6 +26,7 @@ public:
     explicit CameraScanner(int cameraIndex);
 
     ScanResult scanOnce();
+    int cameraIndex() const;
 
 private:
     bool open();

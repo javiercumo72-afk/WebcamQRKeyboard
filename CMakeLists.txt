@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(WebcamQRKeyboard VERSION 1.0.1 LANGUAGES CXX)
+project(WebcamQRKeyboard VERSION 1.1.0 LANGUAGES CXX)
 
 if(NOT WIN32)
     message(FATAL_ERROR "WebcamQRKeyboard is a Windows desktop project.")

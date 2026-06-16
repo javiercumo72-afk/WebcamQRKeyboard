@@ -2,7 +2,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
 $AppName = "WebcamQRKeyboard"
-$Version = "1.0.1"
+$Version = "1.1.0"
 $SourceDir = Split-Path -Parent $PSCommandPath
 $PayloadZip = Join-Path $SourceDir "WebcamQRKeyboard-payload.zip"
 $ProgramsDir = Join-Path $env:LOCALAPPDATA "Programs"

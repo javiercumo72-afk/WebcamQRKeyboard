@@ -87,6 +87,12 @@ const char* spanishText(TextId id) {
         return "English";
     case TextId::MenuLanguageGerman:
         return "Deutsch";
+    case TextId::MenuCamera:
+        return "Camara";
+    case TextId::MenuCameraAuto:
+        return "Auto";
+    case TextId::CameraChanged:
+        return "Camara seleccionada:";
     case TextId::MenuExit:
         return "Salir";
     case TextId::LanguageChanged:
@@ -148,6 +154,12 @@ const char* englishText(TextId id) {
         return "English";
     case TextId::MenuLanguageGerman:
         return "Deutsch";
+    case TextId::MenuCamera:
+        return "Camera";
+    case TextId::MenuCameraAuto:
+        return "Auto";
+    case TextId::CameraChanged:
+        return "Selected camera:";
     case TextId::MenuExit:
         return "Exit";
     case TextId::LanguageChanged:
@@ -209,6 +221,12 @@ const char* germanText(TextId id) {
         return "English";
     case TextId::MenuLanguageGerman:
         return "Deutsch";
+    case TextId::MenuCamera:
+        return "Kamera";
+    case TextId::MenuCameraAuto:
+        return "Auto";
+    case TextId::CameraChanged:
+        return "Ausgewaehlte Kamera:";
     case TextId::MenuExit:
         return "Beenden";
     case TextId::LanguageChanged:

@@ -5,9 +5,9 @@ into a QR reader that can later type the detected text into the active window.
 
 Current milestone: standby mode with a global `Ctrl+Alt+Q` hotkey, a Windows
 tray icon, and a floating touch-friendly `QR` button. The app waits in the
-background, remembers the active target window, opens webcam 0 when scanning is
-requested, detects one QR code with OpenCV, types the decoded text into the saved
-window with `SendInput`, presses `Enter`, and returns to standby.
+background, remembers the active target window, opens the selected webcam when
+scanning is requested, detects one QR code with OpenCV, types the decoded text
+into the saved window with `SendInput`, presses `Enter`, and returns to standby.
 
 The tray icon uses a custom QR-style icon. User-facing failures such as missing
 camera, cancelled scans, invalid target windows, startup conflicts, and SendInput
@@ -73,6 +73,8 @@ You can also use the tray icon:
 - Right-click the tray icon and choose `Show Floating Button` or
   `Hide Floating Button`.
 - Right-click the tray icon and check/uncheck `Start with Windows`.
+- Right-click the tray icon, open `Camera`, and choose `Auto` or `Camera 0`
+  through `Camera 5`. The selected camera is saved as the default.
 - Right-click the tray icon, open `Language`, and choose `Espanol`, `English`,
   or `Deutsch`.
 - Right-click the tray icon and choose `Exit` to close the app.
@@ -147,7 +149,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\build_iexpress_installer.ps1
 The output is:
 
 ```text
-dist\installer\WebcamQRKeyboardSetup-iexpress-1.0.1.exe
+dist\installer\WebcamQRKeyboardSetup-iexpress-1.1.0.exe
 ```
 
 For a more polished multilingual installer, use Inno Setup 6:
@@ -159,7 +161,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\build_installer.ps1
 The output is:
 
 ```text
-dist\installer\WebcamQRKeyboardSetup-1.0.1.exe
+dist\installer\WebcamQRKeyboardSetup-1.1.0.exe
 ```
 
 During installation, the user can optionally create a desktop shortcut and start

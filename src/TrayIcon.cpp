@@ -1,8 +1,11 @@
 #include "TrayIcon.h"
 
 #include "AppIcon.h"
+#include "CameraSelection.h"
 
 #include <shellapi.h>
+
+#include <string>
 
 namespace webcam_qr {
 
@@ -155,6 +158,10 @@ void TrayIcon::setLanguage(Language language) {
     language_ = language;
 }
 
+void TrayIcon::setCameraIndex(int cameraIndex) {
+    cameraIndex_ = cameraIndex;
+}
+
 void TrayIcon::setLocalization(const Localization* localization) {
     localization_ = localization;
 }
@@ -258,6 +265,28 @@ void TrayIcon::showContextMenu() {
         MF_STRING | (startupEnabled_ ? MF_CHECKED : MF_UNCHECKED),
         kTrayCommandToggleStartup,
         text.text(TextId::MenuStartWithWindows));
+    HMENU cameraMenu = CreatePopupMenu();
+    if (cameraMenu != nullptr) {
+        AppendMenuA(
+            cameraMenu,
+            MF_STRING | (cameraIndex_ == kCameraAutoIndex ? MF_CHECKED : MF_UNCHECKED),
+            kTrayCommandCameraAuto,
+            text.text(TextId::MenuCameraAuto));
+        AppendMenuA(cameraMenu, MF_SEPARATOR, 0, nullptr);
+
+        for (int cameraIndex = kFirstCameraIndex;
+             cameraIndex <= kLastCameraIndex;
+             ++cameraIndex) {
+            const std::string label = "Camera " + std::to_string(cameraIndex);
+            AppendMenuA(
+                cameraMenu,
+                MF_STRING | (cameraIndex_ == cameraIndex ? MF_CHECKED : MF_UNCHECKED),
+                kTrayCommandCameraBase + static_cast<UINT>(cameraIndex),
+                label.c_str());
+        }
+
+        AppendMenuA(menu, MF_POPUP, reinterpret_cast<UINT_PTR>(cameraMenu), text.text(TextId::MenuCamera));
+    }
     HMENU languageMenu = CreatePopupMenu();
     if (languageMenu != nullptr) {
         AppendMenuA(

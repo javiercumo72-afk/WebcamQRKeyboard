@@ -1,7 +1,9 @@
 #include "App.h"
 
 #include "AppMessages.h"
+#include "CameraSelection.h"
 #include "HotkeyManager.h"
+#include "Settings.h"
 
 #include <windows.h>
 
@@ -9,6 +11,7 @@
 #include <cctype>
 #include <iostream>
 #include <string>
+#include <vector>
 
 namespace webcam_qr {
 
@@ -19,6 +22,8 @@ constexpr UINT kScanHotkeyModifiers = MOD_CONTROL | MOD_ALT | MOD_NOREPEAT;
 constexpr UINT kScanHotkeyKey = 'Q';
 constexpr UINT_PTR kTargetWindowTimerId = 10;
 constexpr UINT kTargetWindowTimerMs = 100;
+constexpr char kCameraSettingsSection[] = "Camera";
+constexpr char kCameraIndexKey[] = "Index";
 
 std::string getWindowClassName(HWND window) {
     char className[256]{};
@@ -82,6 +87,11 @@ void showStartupError(const char* message) {
         MB_OK | MB_ICONERROR | MB_SETFOREGROUND);
 }
 
+bool isKnownCameraIndex(int cameraIndex) {
+    return cameraIndex == kCameraAutoIndex ||
+        (cameraIndex >= kFirstCameraIndex && cameraIndex <= kLastCameraIndex);
+}
+
 } // namespace
 
 void App::requestScan(InputTarget target) {
@@ -101,9 +111,33 @@ void App::requestScan(InputTarget target) {
     }
     lastTarget_ = target;
 
-    std::cout << "Scan requested. Opening webcam 0...\n";
+    std::cout << "Scan requested. Camera selection: " << cameraSelectionText() << ".\n";
 
-    const auto scanResult = cameraScanner_.scanOnce();
+    CameraScanner::ScanResult scanResult{};
+    int usedCameraIndex = kCameraAutoIndex;
+    bool cameraAttempted = false;
+
+    for (const int cameraIndex : scanCandidateCameraIndices()) {
+        cameraAttempted = true;
+        usedCameraIndex = cameraIndex;
+        std::cout << "Opening webcam " << cameraIndex << "...\n";
+
+        CameraScanner scanner(cameraIndex);
+        scanResult = scanner.scanOnce();
+
+        if (cameraIndex_ != kCameraAutoIndex ||
+            (scanResult.status != CameraScanner::ScanStatus::CameraOpenFailed &&
+             scanResult.status != CameraScanner::ScanStatus::FrameReadFailed)) {
+            break;
+        }
+
+        std::cerr << "Webcam " << cameraIndex << " failed. Trying next camera.\n";
+    }
+
+    if (!cameraAttempted) {
+        scanResult = {CameraScanner::ScanStatus::CameraOpenFailed, {}};
+    }
+
     if (scanResult.status == CameraScanner::ScanStatus::CameraOpenFailed) {
         std::cerr << "Camera could not be opened.\n";
         trayIcon_.showNotification(
@@ -132,7 +166,8 @@ void App::requestScan(InputTarget target) {
         return;
     }
 
-    std::cout << "QR detected: " << scanResult.text << '\n';
+    std::cout << "QR detected on webcam " << usedCameraIndex << ": "
+              << scanResult.text << '\n';
 
     if (!isValidTargetWindow(target.rootWindow)) {
         std::cerr << "Target window is no longer valid after scanning.\n";
@@ -261,6 +296,76 @@ void App::setLanguage(Language language) {
         NotificationLevel::Info);
 }
 
+void App::loadCameraSelection() {
+    const std::string path = settingsPath();
+    if (path.empty()) {
+        return;
+    }
+
+    const int cameraIndex = GetPrivateProfileIntA(
+        kCameraSettingsSection,
+        kCameraIndexKey,
+        kCameraAutoIndex,
+        path.c_str());
+
+    cameraIndex_ = isKnownCameraIndex(cameraIndex) ? cameraIndex : kCameraAutoIndex;
+    trayIcon_.setCameraIndex(cameraIndex_);
+}
+
+void App::saveCameraSelection() const {
+    const std::string path = settingsPath();
+    if (path.empty()) {
+        return;
+    }
+
+    const std::string value = std::to_string(cameraIndex_);
+    WritePrivateProfileStringA(
+        kCameraSettingsSection,
+        kCameraIndexKey,
+        value.c_str(),
+        path.c_str());
+}
+
+void App::setCameraIndex(int cameraIndex) {
+    if (!isKnownCameraIndex(cameraIndex)) {
+        return;
+    }
+
+    cameraIndex_ = cameraIndex;
+    saveCameraSelection();
+    trayIcon_.setCameraIndex(cameraIndex_);
+
+    const std::string message =
+        std::string(tr(TextId::CameraChanged)) + " " + cameraSelectionText() + ".";
+    trayIcon_.showNotification(
+        "WebcamQRKeyboard",
+        message.c_str(),
+        NotificationLevel::Info);
+}
+
+std::string App::cameraSelectionText() const {
+    if (cameraIndex_ == kCameraAutoIndex) {
+        return tr(TextId::MenuCameraAuto);
+    }
+
+    return "Camera " + std::to_string(cameraIndex_);
+}
+
+std::vector<int> App::scanCandidateCameraIndices() const {
+    if (cameraIndex_ != kCameraAutoIndex) {
+        return {cameraIndex_};
+    }
+
+    std::vector<int> cameraIndices;
+    for (int cameraIndex = kFirstCameraIndex;
+         cameraIndex <= kLastCameraIndex;
+         ++cameraIndex) {
+        cameraIndices.push_back(cameraIndex);
+    }
+
+    return cameraIndices;
+}
+
 int App::run() {
     std::cout << "WebcamQRKeyboard started.\n";
     localization_.load();
@@ -274,6 +379,7 @@ int App::run() {
     }
     trayIcon_.setLocalization(&localization_);
     trayIcon_.setLanguage(localization_.language());
+    loadCameraSelection();
 
     std::cout << "Tray icon created. Check the notification area near the clock";
     std::cout << " or the hidden icons menu (^).\n";
@@ -403,10 +509,19 @@ int App::run() {
             case kTrayCommandLanguageGerman:
                 setLanguage(Language::German);
                 continue;
+            case kTrayCommandCameraAuto:
+                setCameraIndex(kCameraAutoIndex);
+                continue;
             case kTrayCommandExit:
                 PostQuitMessage(0);
                 continue;
             default:
+                if (LOWORD(message.wParam) >= kTrayCommandCameraBase &&
+                    LOWORD(message.wParam) <= kTrayCommandCameraLast) {
+                    setCameraIndex(
+                        static_cast<int>(LOWORD(message.wParam) - kTrayCommandCameraBase));
+                    continue;
+                }
                 break;
             }
         }

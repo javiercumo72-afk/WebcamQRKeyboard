@@ -37,7 +37,11 @@ bool isEscapePressed() {
 
 CameraScanner::CameraScanner(int cameraIndex)
     : cameraIndex_(cameraIndex),
-      windowName_("Webcam 0") {}
+      windowName_("Webcam " + std::to_string(cameraIndex)) {}
+
+int CameraScanner::cameraIndex() const {
+    return cameraIndex_;
+}
 
 bool CameraScanner::open() {
     if (camera_.isOpened()) {

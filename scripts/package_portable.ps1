@@ -138,6 +138,8 @@ WebcamQRKeyboard Portable
 4. Scan a QR code. The text is typed into the target window and Enter is pressed.
 
 Notes:
+- Use the tray menu Camera option to choose Auto or Camera 0 through Camera 5.
+  The selected camera is saved as the default.
 - To use a custom floating button image, put it in:
   assets\floating_scan.png
 - The floating button position and visibility are saved in:

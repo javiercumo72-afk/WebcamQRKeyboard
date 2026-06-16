@@ -1,5 +1,5 @@
 #define MyAppName "WebcamQRKeyboard"
-#define MyAppVersion "1.0.1"
+#define MyAppVersion "1.1.0"
 #define MyAppPublisher "WebcamQRKeyboard"
 #define MyAppExeName "WebcamQRKeyboard.exe"
 #define PortableDir "..\dist\WebcamQRKeyboard-portable"
