@@ -66,6 +66,9 @@ In standby mode:
 5. After a QR is detected, the app types the text into the saved target window,
    presses `Enter`, and returns to standby.
 
+When a scan starts, the camera preview window is moved near the top-left of the
+screen and brought to the front so the QR code can be aimed before detection.
+
 You can also use the tray icon:
 
 - Double-click the tray icon to start a scan.
@@ -149,7 +152,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\build_iexpress_installer.ps1
 The output is:
 
 ```text
-dist\installer\WebcamQRKeyboardSetup-iexpress-1.1.0.exe
+dist\installer\WebcamQRKeyboardSetup-iexpress-1.1.1.exe
 ```
 
 For a more polished multilingual installer, use Inno Setup 6:
@@ -161,7 +164,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\build_installer.ps1
 The output is:
 
 ```text
-dist\installer\WebcamQRKeyboardSetup-1.1.0.exe
+dist\installer\WebcamQRKeyboardSetup-1.1.1.exe
 ```
 
 During installation, the user can optionally create a desktop shortcut and start

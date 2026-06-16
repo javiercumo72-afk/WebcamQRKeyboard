@@ -124,4 +124,4 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 Write-Host "Installer created:"
-Write-Host (Join-Path $ProjectRoot "dist\installer\WebcamQRKeyboardSetup-1.1.0.exe")
+Write-Host (Join-Path $ProjectRoot "dist\installer\WebcamQRKeyboardSetup-1.1.1.exe")

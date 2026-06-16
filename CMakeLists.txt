@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(WebcamQRKeyboard VERSION 1.1.0 LANGUAGES CXX)
+project(WebcamQRKeyboard VERSION 1.1.1 LANGUAGES CXX)
 
 if(NOT WIN32)
     message(FATAL_ERROR "WebcamQRKeyboard is a Windows desktop project.")
@@ -23,6 +23,7 @@ add_executable(WebcamQRKeyboard
     src/SingleInstanceGuard.cpp
     src/StartupManager.cpp
     src/TrayIcon.cpp
+    src/WebcamQRKeyboard.rc
 )
 
 target_compile_features(WebcamQRKeyboard PRIVATE cxx_std_17)

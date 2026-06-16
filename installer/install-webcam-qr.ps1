@@ -2,7 +2,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
 $AppName = "WebcamQRKeyboard"
-$Version = "1.1.0"
+$Version = "1.1.1"
 $SourceDir = Split-Path -Parent $PSCommandPath
 $PayloadZip = Join-Path $SourceDir "WebcamQRKeyboard-payload.zip"
 $ProgramsDir = Join-Path $env:LOCALAPPDATA "Programs"
@@ -11,6 +11,7 @@ $StartMenuDir = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\$A
 $DesktopShortcut = Join-Path ([Environment]::GetFolderPath("Desktop")) "$AppName.lnk"
 $UninstallerPath = Join-Path $ProgramsDir "$AppName-uninstall.ps1"
 $ExePath = Join-Path $InstallDir "$AppName.exe"
+$IconPath = Join-Path $InstallDir "assets\app.ico"
 
 if (-not (Test-Path -LiteralPath $PayloadZip)) {
     throw "Installer payload was not found: $PayloadZip"
@@ -60,19 +61,20 @@ New-Item -ItemType Directory -Path $ProgramsDir -Force | Out-Null
 Set-Content -LiteralPath $UninstallerPath -Value $uninstaller -Encoding ASCII
 
 $shell = New-Object -ComObject WScript.Shell
+$ShortcutIcon = if (Test-Path -LiteralPath $IconPath) { $IconPath } else { "$ExePath,0" }
 
 New-Item -ItemType Directory -Path $StartMenuDir -Force | Out-Null
 
 $startShortcut = $shell.CreateShortcut((Join-Path $StartMenuDir "$AppName.lnk"))
 $startShortcut.TargetPath = $ExePath
 $startShortcut.WorkingDirectory = $InstallDir
-$startShortcut.IconLocation = "$ExePath,0"
+$startShortcut.IconLocation = $ShortcutIcon
 $startShortcut.Save()
 
 $desktop = $shell.CreateShortcut($DesktopShortcut)
 $desktop.TargetPath = $ExePath
 $desktop.WorkingDirectory = $InstallDir
-$desktop.IconLocation = "$ExePath,0"
+$desktop.IconLocation = $ShortcutIcon
 $desktop.Save()
 
 $uninstallShortcut = $shell.CreateShortcut((Join-Path $StartMenuDir "Uninstall $AppName.lnk"))

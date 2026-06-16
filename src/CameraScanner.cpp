@@ -12,6 +12,10 @@ namespace webcam_qr {
 
 namespace {
 
+constexpr int kPreviewWidth = 960;
+constexpr int kPreviewHeight = 720;
+constexpr int kPreviewMargin = 80;
+
 void drawQrOutline(cv::Mat& frame, const cv::Mat& points) {
     const int pointCount = points.checkVector(2, CV_32F);
     if (pointCount < 4) {
@@ -31,6 +35,29 @@ void drawQrOutline(cv::Mat& frame, const cv::Mat& points) {
 
 bool isEscapePressed() {
     return (GetAsyncKeyState(VK_ESCAPE) & 0x8000) != 0;
+}
+
+void showPreviewWindowInFront(const std::string& windowName) {
+    cv::setWindowProperty(windowName, cv::WND_PROP_TOPMOST, 1);
+    cv::resizeWindow(windowName, kPreviewWidth, kPreviewHeight);
+    cv::moveWindow(windowName, kPreviewMargin, kPreviewMargin);
+    cv::waitKey(1);
+
+    HWND window = FindWindowA(nullptr, windowName.c_str());
+    if (window == nullptr) {
+        return;
+    }
+
+    ShowWindow(window, SW_SHOWNORMAL);
+    SetWindowPos(
+        window,
+        HWND_TOPMOST,
+        kPreviewMargin,
+        kPreviewMargin,
+        kPreviewWidth,
+        kPreviewHeight,
+        SWP_SHOWWINDOW);
+    SetForegroundWindow(window);
 }
 
 } // namespace
@@ -78,9 +105,10 @@ CameraScanner::ScanResult CameraScanner::scanOnce() {
         return {ScanStatus::CameraOpenFailed, {}};
     }
 
-    cv::namedWindow(windowName_, cv::WINDOW_AUTOSIZE);
+    cv::namedWindow(windowName_, cv::WINDOW_NORMAL | cv::WINDOW_KEEPRATIO);
 
     cv::Mat frame;
+    bool previewWindowRaised = false;
 
     while (true) {
         if (!camera_.read(frame) || frame.empty()) {
@@ -91,6 +119,10 @@ CameraScanner::ScanResult CameraScanner::scanOnce() {
 
         const auto qrText = detectQr(frame);
         cv::imshow(windowName_, frame);
+        if (!previewWindowRaised) {
+            showPreviewWindowInFront(windowName_);
+            previewWindowRaised = true;
+        }
 
         if (qrText.has_value()) {
             cv::waitKey(250);
